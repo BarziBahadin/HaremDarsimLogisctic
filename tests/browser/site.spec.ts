@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { photos } from "../../lib/site-config";
+import { company, photos } from "../../lib/site-config";
 
 test("mobile menu has clear tap targets and dismisses with outside click or Escape", async ({
   page,
@@ -38,6 +38,17 @@ test("page and gallery fit the viewport, including larger text", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/#work");
+  const headerLogo = page.locator(".site-header .brand-logo");
+  await expect(headerLogo).toHaveAttribute("alt", company.logo!.alt);
+  await expect
+    .poll(() =>
+      headerLogo.evaluate(
+        (element) =>
+          (element as HTMLImageElement).complete &&
+          (element as HTMLImageElement).naturalWidth > 0,
+      ),
+    )
+    .toBe(true);
   const gallery = page.getByRole("list", { name: "Work photos" });
   await expect(gallery.locator(".gallery-item")).toHaveCount(photos.length);
   const images = gallery.locator("img");

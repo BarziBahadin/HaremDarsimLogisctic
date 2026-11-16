@@ -1,11 +1,11 @@
 import { afterEach, test, vi } from "vitest";
-import { createElement, type ComponentProps } from "react";
+import { createElement, type ComponentProps, type ReactElement } from "react";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import {
   cleanup,
   fireEvent,
-  render,
+  render as renderComponent,
   screen,
   waitFor,
 } from "@testing-library/react";
@@ -26,6 +26,19 @@ import {
   EnquiryProvider,
 } from "../components/enquiry";
 import { PhotoGallery, PhotoButton, PhotoProvider } from "../components/photos";
+import { LocaleProvider } from "../components/locale";
+
+const render = (ui: ReactElement) => renderComponent(ui, {
+  wrapper: ({ children }) => (
+    <LocaleProvider
+      locale="en"
+      ui={getDictionary("en").ui}
+      photos={photos.map((photo) => localizePhoto(photo, "en"))}
+    >
+      {children}
+    </LocaleProvider>
+  ),
+});
 
 // Browser tests cover Next's optimizer; unit tests inspect the image's DOM props.
 vi.mock("next/image", () => ({
@@ -42,6 +55,7 @@ test("supplied image assets exist, have dimensions and translated factual captio
     assert.equal(photo.illustrative, true);
     for (const locale of locales) {
       const localized = localizePhoto(photo, locale);
+      assert.ok(!("translations" in localized));
       assert.ok(localized.alt.length > 10);
       assert.ok(localized.caption.length > 10);
     }
@@ -81,32 +95,60 @@ test("all languages render translated content, form labels and photo captions wi
     );
     assert.equal(copy.services.cards.length, 4);
     assert.equal(copy.process.steps.length, 3);
+    assert.deepEqual(
+      [...container.querySelectorAll("#contact-details a")].map((link) =>
+        link.getAttribute("href"),
+      ),
+      [
+        "mailto:info@haremdersim.com",
+        "tel:+9647710297793",
+        "tel:+905424093372",
+      ],
+    );
+    assert.ok(
+      container
+        .querySelector("#contact-details")!
+        .textContent!.includes(copy.ui.contactLabels.IraqPhone),
+    );
+    assert.ok(
+      container
+        .querySelector("#contact-details")!
+        .textContent!.includes(copy.ui.contactLabels.TurkiyePhone),
+    );
   }
 });
 
 test("unconfirmed contacts have no active actions", () => {
-  render(<ContactDetails />);
+  const identity = {
+    ...company,
+    email: null,
+    phones: { iraq: null, turkiye: null },
+    whatsapp: null,
+    address: null,
+  };
+  render(<ContactDetails identity={identity} ui={getDictionary("en").ui} />);
   assert.equal(screen.queryAllByRole("link").length, 0);
   assert.ok(
     screen.getByText("Direct contact details will be added once confirmed."),
   );
-  assert.ok(contactActions(company).every((action) => action.href === null));
+  assert.ok(contactActions(identity).every((action) => action.href === null));
 });
 
 test("confirmed contact values generate the expected contact actions", () => {
   const identity = {
     ...company,
     email: "test@example.invalid",
-    phone: "+1 202 555 0100",
+    phones: { iraq: "+964 771 0297793", turkiye: "+90 542 409 33 72" },
     whatsapp: "+1 202 555 0100",
     address: "Test address",
   };
-  render(<ContactDetails identity={identity} />);
+  render(<ContactDetails identity={identity} ui={getDictionary("en").ui} />);
   assert.deepEqual(
     screen.getAllByRole("link").map((link) => link.getAttribute("href")),
     [
       "mailto:test@example.invalid",
-      "tel:+12025550100",
+      "tel:+9647710297793",
+      "tel:+905424093372",
       "https://wa.me/12025550100",
     ],
   );
@@ -119,6 +161,13 @@ test("server-rendered page contains content, labelled fields and valid internal 
   container.innerHTML = markup;
   assert.equal(container.querySelectorAll("h1").length, 1);
   assert.equal(container.querySelectorAll(".service-card").length, 4);
+  assert.equal(container.querySelectorAll(".brand-logo").length, 2);
+  for (const image of container.querySelectorAll<HTMLImageElement>(
+    ".brand-logo",
+  )) {
+    assert.equal(image.getAttribute("src"), company.logo!.src);
+    assert.equal(image.alt, company.logo!.alt);
+  }
   assert.match(
     container.querySelector(".hero-intro")!.textContent!,
     /coordination\.\s+Together/,
@@ -139,7 +188,7 @@ test("server-rendered page contains content, labelled fields and valid internal 
     container.querySelector<HTMLButtonElement>(".review-button")?.type,
     "button",
   );
-  assert.equal(container.querySelectorAll("#contact-details a").length, 0);
+  assert.equal(container.querySelectorAll("#contact-details a").length, 3);
 });
 
 test("mobile disclosure closes on navigation and Escape returns focus", async () => {

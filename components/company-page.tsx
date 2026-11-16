@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { company } from "@/lib/site-config";
+import { company, photos, localizePhoto } from "@/lib/site-config";
 import { getDictionary } from "@/lib/dictionaries";
 import type { Locale } from "@/lib/locales";
 import { Header } from "./header";
@@ -29,7 +29,11 @@ export default function CompanyPage({ locale = "en" }: { locale?: Locale }) {
   const copy = getDictionary(locale);
   const lead = copy.about.lead.split("{company}");
   return (
-    <LocaleProvider locale={locale} ui={copy.ui}>
+    <LocaleProvider
+      locale={locale}
+      ui={copy.ui}
+      photos={photos.map((photo) => localizePhoto(photo, locale))}
+    >
       <EnquiryProvider>
         <PhotoProvider>
           <a className="skip-link" href="#main">
@@ -278,7 +282,7 @@ export default function CompanyPage({ locale = "en" }: { locale?: Locale }) {
                   <Lines lines={copy.contact.heading} />
                 </h2>
                 <p>{copy.contact.intro}</p>
-                <ContactDetails />
+                <ContactDetails ui={copy.ui} />
               </div>
               <EnquiryForm />
             </section>
@@ -287,7 +291,7 @@ export default function CompanyPage({ locale = "en" }: { locale?: Locale }) {
             <div className="container">
               <div className="footer-main">
                 <div>
-                  <Wordmark />
+                  <Wordmark variant="footer" />
                   <p>{copy.footer.tagline}</p>
                 </div>
                 <nav aria-label={copy.footer.navigation}>

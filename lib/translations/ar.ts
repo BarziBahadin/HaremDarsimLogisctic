@@ -146,7 +146,8 @@ export const ar: Dictionary = {
     },
     contactLabels: {
       Email: "البريد الإلكتروني",
-      Phone: "الهاتف",
+      IraqPhone: "الهاتف — العراق",
+      TurkiyePhone: "الهاتف — تركيا",
       WhatsApp: "واتساب",
       Address: "العنوان",
     },
@@ -158,6 +159,9 @@ export const ar: Dictionary = {
       email: "البريد الإلكتروني",
       company: "الشركة",
       required: "(مطلوب)",
+      requiredText: "أدخل نصاً، وليس مسافات فقط.",
+      discardDraft:
+        "لديك مسودة استفسار. سيؤدي تغيير اللغة إلى مسحها. هل تريد تجاهل المسودة والمتابعة؟",
       optional: "(اختياري)",
       interested: "أرغب في",
       services: {

@@ -1,14 +1,14 @@
-"use client";
 import { company, type CompanyIdentity } from "@/lib/site-config";
 import { contactActions } from "@/lib/contact-actions";
-import { useLocale } from "./locale";
+import type { UiMessages } from "@/lib/translations/en";
 
 export function ContactDetails({
   identity = company,
+  ui,
 }: {
   identity?: CompanyIdentity;
+  ui: Pick<UiMessages, "contactLabels" | "contactPending">;
 }) {
-  const { ui } = useLocale();
   const actions = contactActions(identity).filter((action) => action.value);
   return (
     <div className="contact-details" id="contact-details">
@@ -24,10 +24,8 @@ export function ContactDetails({
               <a href={href} dir="ltr">
                 {value}
               </a>
-            ) : label === "Address" && value ? (
-              <address dir="auto">{value}</address>
             ) : (
-              <span>{value || "To be confirmed"}</span>
+              <address dir="auto">{value}</address>
             )}
           </div>
         ))

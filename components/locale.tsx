@@ -1,26 +1,29 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import { enUi } from "@/lib/translations/en-ui";
 import type { UiMessages } from "@/lib/translations/en";
+import type { LocalizedPhoto } from "@/lib/site-config";
 import { languageNames, locales, type Locale } from "@/lib/locales";
 
-const LocaleContext = createContext<{ locale: Locale; ui: UiMessages }>({
-  locale: "en",
-  ui: enUi,
-});
-export const useLocale = () => useContext(LocaleContext);
+const LocaleContext = createContext<{
+  locale: Locale;
+  ui: UiMessages;
+  photos: LocalizedPhoto[];
+} | null>(null);
+export const useLocale = () => useContext(LocaleContext)!;
 
 export function LocaleProvider({
   locale,
   ui,
+  photos,
   children,
 }: {
   locale: Locale;
   ui: UiMessages;
+  photos: LocalizedPhoto[];
   children: ReactNode;
 }) {
-  return <LocaleContext value={{ locale, ui }}>{children}</LocaleContext>;
+  return <LocaleContext value={{ locale, ui, photos }}>{children}</LocaleContext>;
 }
 
 export function LanguageSwitcher() {
@@ -37,6 +40,12 @@ export function LanguageSwitcher() {
         aria-label={ui.language}
         value={locale}
         onChange={(event) => {
+          const form = document.querySelector<HTMLFormElement>("#enquiry-form");
+          const hasDraft =
+            form && Array.from(new FormData(form)).some(([name, value]) =>
+              name === "service" ? value !== "both" : value !== "",
+            );
+          if (hasDraft && !window.confirm(ui.form.discardDraft)) return;
           window.location.assign(
             `/${event.target.value}${window.location.hash}`,
           );

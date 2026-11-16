@@ -67,9 +67,6 @@ a {
 button {
   cursor: pointer;
 }
-button:disabled {
-  cursor: default;
-}
 a,
 button {
   touch-action: manipulation;
@@ -85,9 +82,6 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   outline-offset: 2px;
-}
-[hidden] {
-  display: none !important;
 }
 .container {
   width: min(1240px, calc(100% - 96px));
@@ -139,10 +133,33 @@ textarea:focus-visible {
   font-weight: 600;
   letter-spacing: 0.19em;
 }
-.wordmark img {
-  max-width: 210px;
-  max-height: 55px;
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.wordmark-header {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.wordmark .brand-logo {
+  display: block;
+  width: 56px;
+  height: auto;
+  flex-shrink: 0;
   object-fit: contain;
+  border-radius: 6px;
+  background: white;
+}
+.wordmark-footer {
+  align-items: flex-start;
+  gap: 16px;
+}
+.wordmark-footer .brand-logo {
+  width: 180px;
+  border-radius: 8px;
 }
 #site-nav {
   display: flex;
@@ -844,8 +861,7 @@ footer a:hover {
 .footer-bottom p {
   color: var(--on-dark);
 }
-footer :focus-visible,
-.connection-panel :focus-visible {
+footer :focus-visible {
   outline-color: var(--on-dark);
 }
 body:has(.photo-dialog[open]) {
@@ -972,17 +988,12 @@ body:has(.photo-dialog[open]) {
     justify-content: flex-start;
     gap: 12px 28px;
   }
-  #site-nav {
-    gap: 22px;
-  }
-  .nav-enquiry {
-    margin-inline-start: 0;
-  }
-}
-@media (max-width: 1100px) {
   .site-header .wordmark {
     font-size: 1.1875rem;
     max-width: none;
+  }
+  .site-header .brand-logo {
+    width: 44px;
   }
   .site-header .wordmark-caption {
     display: none;
@@ -1245,6 +1256,10 @@ body:has(.photo-dialog[open]) {
   }
 }
 @media (max-width: 520px) {
+  .site-header .wordmark {
+    font-size: 1.0625rem;
+    gap: 10px;
+  }
   .services-grid {
     grid-template-columns: 1fr;
   }

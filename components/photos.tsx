@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { photos, localizePhoto, type WorkPhoto } from "@/lib/site-config";
+import type { LocalizedPhoto } from "@/lib/site-config";
 
 import { useLocale } from "./locale";
 
@@ -32,7 +32,7 @@ function PhotoPlaceholder() {
   );
 }
 
-function PhotoMedia({ photo, sizes }: { photo: WorkPhoto; sizes: string }) {
+function PhotoMedia({ photo, sizes }: { photo: LocalizedPhoto; sizes: string }) {
   const { ui } = useLocale();
   const [failed, setFailed] = useState(false);
   return photo.src && !failed ? (
@@ -56,11 +56,11 @@ function PhotoMedia({ photo, sizes }: { photo: WorkPhoto; sizes: string }) {
 }
 
 export function PhotoProvider({ children }: { children: ReactNode }) {
-  const { locale, ui } = useLocale();
+  const { locale, ui, photos } = useLocale();
   const [index, setIndex] = useState<number | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const photo = index === null ? null : localizePhoto(photos[index], locale);
+  const photo = index === null ? null : photos[index];
   const openPhoto = useCallback(
     (nextIndex: number, button: HTMLButtonElement) => {
       trigger.current = button;
@@ -167,12 +167,11 @@ export function PhotoButton({
   photoId: string;
   children?: ReactNode;
 }) {
-  const { locale, ui } = useLocale();
+  const { ui, photos } = useLocale();
   const openPhoto = useContext(PhotoContext)!;
   const index = photos.findIndex((photo) => photo.id === photoId);
-  const record = photos[index];
-  if (!record) return null;
-  const photo = localizePhoto(record, locale);
+  const photo = photos[index];
+  if (!photo) return null;
   return (
     <button
       className="photo-button"
@@ -195,14 +194,14 @@ export function PhotoButton({
 }
 
 export function PhotoGallery() {
-  const { locale, ui } = useLocale();
+  const { ui, photos } = useLocale();
   return (
     <ul className="gallery-grid" id="gallery" aria-label={ui.photo.gallery}>
       {photos.map((photo) => (
         <li className="gallery-item" key={photo.id}>
           <PhotoButton photoId={photo.id}>
             <span className="photo-caption">
-              <span>{localizePhoto(photo, locale).title}</span>
+              <span>{photo.title}</span>
               <span aria-hidden="true">↗</span>
             </span>
           </PhotoButton>

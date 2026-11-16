@@ -57,7 +57,7 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Wordmark />
+        <Wordmark variant="header" />
         <nav id="site-nav" aria-label={ui.nav.main}>
           <NavigationLinks />
           <LanguageSwitcher />

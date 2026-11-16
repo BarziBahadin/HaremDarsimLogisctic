@@ -150,7 +150,8 @@ export const tr: Dictionary = {
     },
     contactLabels: {
       Email: "E-posta",
-      Phone: "Telefon",
+      IraqPhone: "Irak telefonu",
+      TurkiyePhone: "Türkiye telefonu",
       WhatsApp: "WhatsApp",
       Address: "Adres",
     },
@@ -164,6 +165,9 @@ export const tr: Dictionary = {
       email: "E-posta",
       company: "Şirket",
       required: "(zorunlu)",
+      requiredText: "Yalnızca boşluk yerine metin girin.",
+      discardDraft:
+        "Bir bilgi talebi taslağınız var. Dili değiştirmek taslağı siler. Taslağı silip devam etmek istiyor musunuz?",
       optional: "(isteğe bağlı)",
       interested: "İlgilendiğim hizmet",
       services: {

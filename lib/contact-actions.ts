@@ -8,10 +8,17 @@ export function contactActions(identity: CompanyIdentity) {
       href: identity.email ? `mailto:${identity.email}` : null,
     },
     {
-      label: "Phone",
-      value: identity.phone,
-      href: identity.phone
-        ? `tel:${identity.phone.replace(/[^+\d]/g, "")}`
+      label: "IraqPhone",
+      value: identity.phones.iraq,
+      href: identity.phones.iraq
+        ? `tel:${identity.phones.iraq.replace(/[^+\d]/g, "")}`
+        : null,
+    },
+    {
+      label: "TurkiyePhone",
+      value: identity.phones.turkiye,
+      href: identity.phones.turkiye
+        ? `tel:${identity.phones.turkiye.replace(/[^+\d]/g, "")}`
         : null,
     },
     {

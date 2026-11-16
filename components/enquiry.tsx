@@ -73,6 +73,12 @@ export function EnquiryForm() {
 
   function preview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    for (const field of event.currentTarget.querySelectorAll<
+      HTMLInputElement | HTMLTextAreaElement
+    >("[required]")) {
+      field.setCustomValidity(field.value.trim() ? "" : t.requiredText);
+    }
+    if (!event.currentTarget.reportValidity()) return;
     const data = new FormData(event.currentTarget);
     const text = (key: string) => String(data.get(key) || "").trim();
     setReview({
@@ -95,7 +101,14 @@ export function EnquiryForm() {
         id="enquiry-form"
         ref={form}
         onSubmit={preview}
-        onInput={() => setReview(null)}
+        onInput={(event) => {
+          setReview(null);
+          const field = event.target as
+            | HTMLInputElement
+            | HTMLTextAreaElement
+            | HTMLSelectElement;
+          field.setCustomValidity("");
+        }}
       >
         <div className="form-row">
           <div className="field">

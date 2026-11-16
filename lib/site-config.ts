@@ -2,9 +2,9 @@ import type { Locale } from "./locales";
 export type CompanyIdentity = {
   displayName: string;
   legalName: string | null;
-  logo: { src: string; alt: string } | null;
+  logo: { src: string; alt: string; width: number; height: number } | null;
   email: string | null;
-  phone: string | null;
+  phones: { iraq: string | null; turkiye: string | null };
   whatsapp: string | null;
   address: string | null;
 };
@@ -24,14 +24,23 @@ export type WorkPhoto = {
     { title: string; category: string; alt: string; caption: string }
   >;
 };
+export type LocalizedPhoto = Omit<WorkPhoto, "translations">;
 
 // Only add confirmed company details. Null contacts never become active links.
 export const company: CompanyIdentity = {
   displayName: "Harem Dersim Logistics",
   legalName: null,
-  logo: null,
-  email: null,
-  phone: null,
+  logo: {
+    src: "/assets/brand/harem-darsim-logo.jpg",
+    alt: "Harem Darsim",
+    width: 1254,
+    height: 1254,
+  },
+  email: "info@haremdersim.com",
+  phones: {
+    iraq: "+964 771 0297793",
+    turkiye: "+90 542 409 33 72",
+  },
   whatsapp: null,
   address: null,
 };
@@ -221,6 +230,7 @@ export const photos: WorkPhoto[] = [
   },
 ];
 
-export function localizePhoto(photo: WorkPhoto, locale: Locale): WorkPhoto {
-  return locale === "en" ? photo : { ...photo, ...photo.translations[locale] };
+export function localizePhoto(photo: WorkPhoto, locale: Locale): LocalizedPhoto {
+  const { translations, ...localized } = photo;
+  return locale === "en" ? localized : { ...localized, ...translations[locale] };
 }

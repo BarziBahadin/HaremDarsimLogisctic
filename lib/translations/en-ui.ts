@@ -16,7 +16,8 @@ export const enUi = {
   },
   contactLabels: {
     Email: "Email",
-    Phone: "Phone",
+    IraqPhone: "Iraq phone",
+    TurkiyePhone: "Türkiye phone",
     WhatsApp: "WhatsApp",
     Address: "Address",
   },
@@ -29,6 +30,9 @@ export const enUi = {
     email: "Email",
     company: "Company",
     required: "(required)",
+    requiredText: "Enter text, not just spaces.",
+    discardDraft:
+      "You have an enquiry draft. Changing language will clear it. Discard the draft and continue?",
     optional: "(optional)",
     interested: "I’m interested in",
     services: {
