@@ -12,17 +12,15 @@ export function Wordmark({ variant }: { variant: "header" | "footer" }) {
       aria-label={`${company.displayName} — ${ui.home}`}
       translate="no"
     >
-      {company.logo ? (
+      {company.logo && variant === "footer" ? (
         <Image
           src={company.logo.src}
           className="brand-logo"
           alt={company.logo.alt || company.displayName}
           width={company.logo.width}
           height={company.logo.height}
-          sizes={
-            variant === "footer" ? "180px" : "(max-width: 1100px) 44px, 56px"
-          }
-          loading={variant === "header" ? "eager" : "lazy"}
+          sizes="48px"
+          loading="lazy"
         />
       ) : null}
       <span className="brand-copy">

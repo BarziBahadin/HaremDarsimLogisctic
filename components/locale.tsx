@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { UiMessages } from "@/lib/translations/en";
 import type { LocalizedPhoto } from "@/lib/site-config";
 import { languageNames, locales, type Locale } from "@/lib/locales";
@@ -28,6 +28,8 @@ export function LocaleProvider({
 
 export function LanguageSwitcher() {
   const { locale, ui } = useLocale();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   return (
     <label className="language-switcher">
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -38,6 +40,7 @@ export function LanguageSwitcher() {
       <span>{ui.language}</span>
       <select
         aria-label={ui.language}
+        disabled={!ready}
         value={locale}
         onChange={(event) => {
           const form = document.querySelector<HTMLFormElement>("#enquiry-form");

@@ -7,20 +7,20 @@ export const tr: Dictionary = {
       "Irak bitümü, kükürt ve motorin tedariki, yük taşımacılığı koordinasyonu ve araç tedariki ile taşımacılığı. Tedarik, lojistik veya her ikisi için bilgi alın.",
   },
   hero: {
-    eyebrow: "EMTİA. BAĞLANTILAR. HAREKET.",
-    first: "Kaynaktan",
+    eyebrow: "MERSİN, TÜRKİYE · KURULUŞ 2022",
+    first: "Emtia tedariki.",
     lead: "",
-    last: "varış noktasına.",
-    intro: "Emtia tedariki ve lojistik koordinasyonu.",
-    together: "Birlikte veya ayrı ayrı.",
+    last: "Koordineli lojistik.",
+    intro: "Bitüm, kükürt ve motorin; yük koordinasyonu ve araç taşımacılığı.",
+    together: "Tedarik ve taşıma birlikte veya ayrı ayrı düzenlenebilir.",
     detail:
-      "Yük ve araç taşımacılığındaki pratik deneyimimizle Irak bitümü, kükürt ve motorin tedariki.",
-    supply: "Tedarik için bilgi alın",
-    logistics: "Lojistiğinizi planlayın",
+      "Irak menşeli 60/70 ve 50/70 bitüm. Ambalaj ve teslimat düzenlemeleri her sevkiyat için teyit edilir.",
+    supply: "Satış ekibine e-posta",
+    logistics: "Türkiye numarasını arayın",
     diagramLabel:
       "Hizmetlerimiz: Emtia tedariki ve lojistik koordinasyonu ayrı ayrı veya birlikte sunulur.",
     diagramHeading: "BİRBİRİNİ TAMAMLAYAN BİR YAKLAŞIM",
-    requirement: "İhtiyacınız",
+    requirement: "Ürün, yük ve teslimat bilgileri",
     supplyLabel: "Emtia tedariki",
     source: "Tedarik ve düzenleme",
     logisticsLabel: "Lojistik koordinasyonu",
@@ -36,64 +36,53 @@ export const tr: Dictionary = {
   },
   services: {
     eyebrow: "HİZMETLERİMİZ",
-    heading: ["İhtiyacınız olan tedarik.", "Arkasındaki koordinasyon."],
+    heading: ["Ürünler ve taşıma.", "İhtiyacınıza göre seçin."],
     intro:
-      "Emtia temin edin, taşımacılığı düzenleyin veya her ikisini birleştirin. İşletmenizin ihtiyaç duyduğu hizmetle başlayın.",
+      "Ürün veya taşıma ihtiyacınızla başlayın. Mevcudiyet, özellikler, belgeler ve teslimat şartları siparişiniz için teyit edilmelidir.",
     grade: "Sınıf",
+    products: [
+      { name: "Bitüm", detail: "Irak · 60/70 ve 50/70. Sipariş teyidine bağlı olarak tanker, jumbo torba veya çelik varil." },
+      { name: "Kükürt", detail: "Sınıf, miktar ve varış noktasını belirtin. Menşei, ambalaj ve belgeler teklifle teyit edilir." },
+      { name: "Motorin", detail: "Gerekli özellikleri, miktarı ve varış noktasını belirtin. Ürün ve teslimat ayrıntıları teklifle teyit edilir." },
+    ],
     cards: [
       {
         category: "EMTİA",
-        title: "Bitüm Tedariki",
-        description:
-          "Mevcut bir rafineri ilişkisi aracılığıyla Irak bitümü temin ediyor, tedarik düzenlemelerini her talebe göre şekillendiriyoruz.",
-        note: "Dökme tanker, jumbo torba ve çelik varil seçenekleri. Ambalaj her sipariş için ayrıca teyit edilir.",
-        action: "Bitüm tedarikini görüşün",
-      },
-      {
-        category: "EMTİA",
-        title: "Kükürt ve Motorin Tedariki",
-        description:
-          "Kükürt ve motorin için tedarik koordinasyonu. İhtiyacınızı görüşmek için ürün, miktar ve varış noktasını paylaşın.",
-        note: "Ürün mevcudiyeti ve sipariş ayrıntıları her talep için teyit edilir.",
-        action: "Kükürt veya motorin için bilgi alın",
+        title: "Emtia tedariki",
+        description: "Irak bitümü, kükürt ve motorin. Ürüne özel talebinizi hazırlamak için aşağıdan seçin.",
+        note: "FOB düzenlemeleri. Miktar, özellikler, belgeler ve ödeme şartları her sevkiyat için kararlaştırılır.",
+        action: "Tedarik teklifi isteyin",
       },
       {
         category: "LOJİSTİK",
-        title: "Yük ve Lojistik Koordinasyonu",
-        description:
-          "Yükünüz için sevkiyat ve kamyon taşımacılığı koordinasyonu. Başka bir yerden satın aldığınız emtialar dahil, lojistik hizmetlerimizden bağımsız olarak yararlanabilirsiniz.",
-        note: "Taşıma gereksinimlerini görüşmek için yükü, teslim alma noktasını ve varış yerini belirtin.",
-        action: "Sevkiyatınızı görüşün",
+        title: "Yük koordinasyonu",
+        description: "Diğer tedarikçilerden alınan yükler dahil, sevkiyat ve kamyon taşımacılığı koordinasyonu.",
+        note: "Yük türü, ağırlık veya hacim, teslim alma ve varış noktalarını belirtin. Güzergâh ve taşıma düzenlemeleri her sevkiyat için kararlaştırılır.",
+        action: "Lojistiğinizi planlayın",
       },
       {
         category: "ARAÇLAR",
-        title: "Araç Tedariki ve Taşımacılığı",
-        description:
-          "ABD ve Kanada açık artırmalarından araç tedariki; Mersin, Türkiye üzerinden sevkiyat ve Irak Kürdistan Bölgesi’ne kamyonla taşıma koordinasyonu.",
-        note: "İşimizin temelini oluşturan deneyim, bugün de ayrı bir hizmet olarak devam ediyor.",
-        action: "Araç taşımacılığını görüşün",
+        title: "Araç tedariki ve taşımacılığı",
+        description: "ABD ve Kanada açık artırmalarından araçlar; Mersin üzerinden sevkiyat ve Irak Kürdistan Bölgesi’ne kamyonla taşıma.",
+        note: "Tedarik ve taşıma gereksinimlerini belirlemek için araç bilgilerini, teslim alma yerini ve son varış noktasını belirtin.",
+        action: "Araç taşımacılığı için bilgi alın",
       },
     ],
   },
   about: {
     eyebrow: "HİKÂYEMİZ",
-    heading: [
-      "Araç taşımacılığıyla başladık.",
-      "Tedarik bağlantılarıyla",
-      "büyüdük.",
-    ],
+    heading: ["Araç ithalatından", "emtia tedarikine."],
+    facts: {"established": "Kuruluş", "registered": "Kayıt yeri", "tax": "Vergi numarası", "name": "Kayıtlı şirket adı"},
     routeLabel: "Araç ithalat rotamız",
     route: ["ABD ve Kanada", "Mersin, Türkiye", "Irak Kürdistan Bölgesi"],
-    lead: "{company}, ABD ve Kanada açık artırmalarından araç satın alıp Irak Kürdistan Bölgesi’ne yolculuklarını düzenleyerek işe başladı.",
+    lead: "{company}, ABD ve Kanada açık artırmalarından araç tedariki ve Mersin üzerinden Irak Kürdistan Bölgesi’ne sevkiyat koordinasyonuyla işe başladı.",
     paragraphs: [
-      "Sevkiyatlar Mersin, Türkiye üzerinden geçiyor, ardından kamyonlarla varış noktalarına ulaştırılıyordu. Bu çalışma, sevkiyatın taraflarını, yükünü ve aşamalarını koordine etme deneyimi kazandırdı.",
-      "Bugün, başta Irak bitümü olmak üzere kükürt ve motorin de tedarik ediyoruz. Bitüm tedarikimiz, bir rafineriyle mevcut ilişkimizle destekleniyor.",
-      "Yaklaşımımız pratik olmaya devam ediyor: müşterinin ihtiyacını anlamak, düzenlemeleri netleştirmek ve işi koordine etmek. Müşterilerimiz tedarik, lojistik veya her ikisini seçebilir.",
+      "Bugün Irak bitümü, kükürt ve motorin tedarikini de koordine ediyoruz. Müşteriler tedarik, lojistik veya her ikisini talep edebilir.",
     ],
   },
   process: {
     eyebrow: "NASIL ÇALIŞIYORUZ",
-    heading: ["Net bir başlangıç.", "Koordineli bir sonraki adım."],
+    heading: ["Nasıl teklif talep edilir."],
     intro: "Her ihtiyaç farklıdır. Sizin için önemli ayrıntılarla başlıyoruz.",
     steps: [
       {
@@ -111,16 +100,15 @@ export const tr: Dictionary = {
     ],
   },
   work: {
-    eyebrow: "SAHALAR · YÜKLER · SEVKİYATLAR",
-    title: "Fotoğraflarla Çalışmalarımız",
-    intro:
-      "Liman, yük ve taşımacılık görüntüleri. Sağlanan referans görseller temsili olarak işaretlenmiştir. Büyütmek için bir karta dokunun.",
+    eyebrow: "LİMANLAR · YÜKLER · KARAYOLU",
+    title: "Fotoğraflarla lojistik.",
+    intro: "Limanlar, yük elleçleme ve karayolu taşımacılığından temsili görüntüler. Büyütmek için bir fotoğraf seçin.",
   },
   contact: {
     eyebrow: "İLETİŞİME GEÇİN",
-    heading: ["Ne taşımaya", "ihtiyacınız var?"],
+    heading: ["Satış ekibiyle iletişim."],
     intro:
-      "Tedarik veya lojistik ihtiyacınızı paylaşın. Ürün veya yük, miktar ve varış noktası iyi bir başlangıçtır.",
+      "Ürün veya yükü, miktarı ve varış noktasını e-posta ile gönderin ya da aşağıdaki Irak veya Türkiye numarasını arayın. Gerekli özellikleri ve belgeleri belirtin.",
   },
   footer: {
     tagline: "Tedarik. Koordinasyon. Taşıma.",
@@ -130,7 +118,7 @@ export const tr: Dictionary = {
     legalPending: "Geçici görünen ad · Kayıtlı kimlik teyit edilecek",
     top: "Başa dön",
     noScript:
-      "Bu form bir önizlemedir ve bilgi göndermez. Fotoğrafları büyütmek ve talebi önizlemek için JavaScript’i etkinleştirin.",
+      "Yukarıdaki iletişim bilgileriyle satış ekibine e-posta gönderin veya arayın. E-posta hazırlama aracı JavaScript gerektirir.",
   },
   ui: {
     skip: "İçeriğe geç",
@@ -138,9 +126,10 @@ export const tr: Dictionary = {
     home: "Ana sayfa",
     language: "Dil",
     nav: {
+      photos: "Fotoğraflar",
       services: "Hizmetler",
       about: "Hikâyemiz",
-      work: "Çalışmalarımız",
+      work: "Teklif talebi",
       enquiry: "Bilgi talep edin",
       main: "Ana menü",
       mobile: "Mobil menü",
@@ -158,9 +147,9 @@ export const tr: Dictionary = {
     contactPending:
       "Doğrudan iletişim bilgileri teyit edildikten sonra eklenecek.",
     form: {
-      preview: "Bilgi talep formu önizlemesi",
+      preview: "Talep e-postası hazırlayın",
       previewNote:
-        "Bu form yalnızca inceleme içindir. Bilgilerinizi göndermez veya kaydetmez.",
+        "Doğrudan e-posta gönderin veya arayın; isterseniz mesajınızı aşağıda hazırlayın. Kendi e-posta uygulamanızda inceleyip gönderirsiniz.",
       name: "Adınız",
       email: "E-posta",
       company: "Şirket",
@@ -175,19 +164,23 @@ export const tr: Dictionary = {
         supply: "Emtia tedariki",
         bitumen: "Bitüm tedariki",
         commodities: "Kükürt ve motorin tedariki",
+        sulfur: "Kükürt tedariki",
+        diesel: "Motorin tedariki",
         logistics: "Yük ve lojistik",
         vehicles: "Araç tedariki ve taşımacılığı",
       },
       requirement: "İhtiyacınız",
       requirementHint:
-        "Biliniyorsa ürün veya yükü, miktarı, çıkış ve varış noktasını belirtin.",
+        "Ürün veya yük, sınıf/özellikler, miktar, ambalaj, çıkış ve varış noktaları ile gerekli belgeleri ekleyin.",
       additional: "Ek bilgiler",
       additionalHint:
         "Sorularınızı, özel elleçleme ihtiyaçlarınızı veya bilmemizi istediğiniz diğer ayrıntıları ekleyin.",
-      review: "Talebi önizle",
-      reviewTitle: "Talebinizin önizlemesi",
-      notSent: "Hiçbir şey gönderilmedi.",
-      disconnected: "Form gönderim hizmeti bağlı değil.",
+      review: "E-postayı hazırlayın",
+      reviewTitle: "Talep e-postanız",
+      notSent: "E-postanız henüz gönderilmedi.",
+      disconnected: "Aşağıdan e-posta uygulamanızı açın, ardından mesajınızı inceleyip gönderin.",
+      sendEmail: "E-posta uygulamasını aç",
+      emailFallback: "E-posta uygulaması açılmazsa, formun yanındaki iletişim bilgileriyle e-posta gönderin veya arayın.",
       reviewName: "Ad",
       reviewService: "Hizmet",
       reviewRequirement: "İhtiyaç",
@@ -202,7 +195,7 @@ export const tr: Dictionary = {
       closeLabel: "Fotoğraf görüntüleyicisini kapat",
       previous: "Önceki",
       next: "Sonraki",
-      gallery: "Çalışma fotoğrafları",
+      gallery: "Fotoğraf galerisi",
       enlarge: "Büyüt",
       placeholderLabel: "yer tutucusu",
     },

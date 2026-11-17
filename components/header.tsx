@@ -20,11 +20,15 @@ function NavigationLinks() {
           ↗
         </span>
       </a>
-      <a href="#work">
+      <a href="#process">
         {ui.nav.work}{" "}
         <span className="nav-arrow" aria-hidden="true">
           ↗
         </span>
+      </a>
+      <a href="#work">
+        {ui.nav.photos}{" "}
+        <span className="nav-arrow" aria-hidden="true">↗</span>
       </a>
       <a className="nav-enquiry" href="#contact">
         {ui.nav.enquiry} <span aria-hidden="true">↗</span>

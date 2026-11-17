@@ -3,19 +3,19 @@ export const en = {
   meta: {
     title: "Commodity Supply & Logistics",
     description:
-      "Iraqi bitumen, sulfur and diesel supply, freight coordination, and vehicle sourcing and transport. Enquire about supply, logistics, or both.",
+      "Iraqi bitumen, sulfur and diesel supply, freight coordination, and vehicle sourcing and transport. Email about bitumen, logistics, or both.",
   },
   hero: {
-    eyebrow: "COMMODITIES. CONNECTIONS. MOVEMENT.",
-    first: "From source",
-    lead: "to ",
-    last: "destination.",
-    intro: "Commodity supply and logistics coordination.",
-    together: "Together, or independently.",
+    eyebrow: "MERSİN, TÜRKİYE · ESTABLISHED 2022",
+    first: "Commodity supply.",
+    lead: "",
+    last: "Logistics coordinated.",
+    intro: "Bitumen, sulfur and diesel, with freight coordination and vehicle transport.",
+    together: "Supply and transport can be arranged together or separately.",
     detail:
-      "Iraqi bitumen, sulfur and diesel supply, backed by practical experience in freight and vehicle transport.",
-    supply: "Enquire about supply",
-    logistics: "Plan your logistics",
+      "Iraqi bitumen grades 60/70 and 50/70. Packaging and delivery arrangements confirmed per shipment.",
+    supply: "Email sales",
+    logistics: "Call Türkiye",
     diagramLabel:
       "Service overview: commodity supply and logistics coordination are available independently or together.",
     diagramHeading: "ONE CONNECTED APPROACH",
@@ -35,70 +35,59 @@ export const en = {
   },
   services: {
     eyebrow: "WHAT WE DO",
-    heading: ["The supply you need.", "The coordination behind it."],
+    heading: ["Products and transport.", "Choose what you need."],
     intro:
-      "Source commodities, arrange transport, or bring both together. Start with the service your business needs.",
+      "Start with a product or transport requirement. Availability, specifications, documentation and delivery terms must be confirmed for your order.",
     grade: "Grade",
+    products: [
+      { name: "Bitumen", detail: "Iraq · 60/70 and 50/70. Bulk tankers, jumbo bags or steel drums, subject to order confirmation." },
+      { name: "Sulfur", detail: "Specify the grade, quantity and destination. Origin, packaging and documents are confirmed with the quotation." },
+      { name: "Diesel", detail: "Specify the required specification, quantity and destination. Product and delivery details are confirmed with the quotation." },
+    ],
     cards: [
       {
         category: "COMMODITIES",
-        title: "Bitumen Supply",
-        description:
-          "Iraqi bitumen sourced through an established refinery relationship, with supply arrangements tailored to each enquiry.",
-        note: "Bulk tankers, jumbo bags and steel drums. Packaging is subject to confirmation for each order.",
-        action: "Discuss bitumen supply",
-      },
-      {
-        category: "COMMODITIES",
-        title: "Sulfur & Diesel Supply",
-        description:
-          "Supply coordination for sulfur and diesel. Share the product you need, your quantity and destination to discuss the requirement.",
-        note: "Product availability and order details are confirmed for each enquiry.",
-        action: "Discuss sulfur or diesel",
+        title: "Commodity supply",
+        description: "Iraqi bitumen, sulfur and diesel. Choose a product below to prepare a specific enquiry.",
+        note: "FOB arrangements. Quantities, specifications, documentation and payment terms are agreed per shipment.",
+        action: "Request a supply quotation",
       },
       {
         category: "LOGISTICS",
-        title: "Freight & Logistics Coordination",
-        description:
-          "Shipment and truck transport coordination for your cargo. Use our logistics services independently, including for commodities purchased elsewhere.",
-        note: "Tell us the cargo, collection point and destination so we can discuss the transport requirements.",
-        action: "Discuss your shipment",
+        title: "Freight coordination",
+        description: "Shipment and truck transport coordination, including cargo purchased from other suppliers.",
+        note: "Provide cargo type, weight or volume, collection point and destination. The route and transport arrangements are agreed for each shipment.",
+        action: "Plan your logistics",
       },
       {
         category: "VEHICLES",
-        title: "Vehicle Sourcing & Transport",
-        description:
-          "Auction vehicle sourcing in the United States and Canada, with shipment coordination through Mersin, Türkiye, and truck transport to the Kurdistan Region of Iraq.",
-        note: "The experience that started our business continues as a dedicated service.",
-        action: "Discuss vehicle transport",
+        title: "Vehicle sourcing & transport",
+        description: "Auction vehicles from the United States and Canada, shipped via Mersin, Türkiye, with onward truck transport to the Kurdistan Region of Iraq.",
+        note: "Provide vehicle details, collection location and final destination to establish the sourcing and transport requirements.",
+        action: "Enquire about vehicle transport",
       },
     ],
   },
   about: {
     eyebrow: "OUR STORY",
-    heading: [
-      "Built on moving vehicles.",
-      "Grown through",
-      "connecting supply.",
-    ],
+    heading: ["From vehicle imports", "to commodity supply."],
+    facts: {"established": "Established", "registered": "Registered in", "tax": "Tax number", "name": "Registered company"},
     routeLabel: "Our vehicle import route",
     route: [
       "United States & Canada",
       "Mersin, Türkiye",
       "Kurdistan Region of Iraq",
     ],
-    lead: "{company} began with a practical task: buying auction vehicles in the United States and Canada and arranging their journey to the Kurdistan Region of Iraq.",
+    lead: "{company} began by sourcing auction vehicles in the United States and Canada and coordinating their shipment through Mersin to the Kurdistan Region of Iraq.",
     paragraphs: [
-      "Shipments passed through Mersin, Türkiye, followed by truck transport to their destination. That work built experience in coordinating the people, cargo and stages of a shipment.",
-      "Today, our business also supplies commodities, primarily Iraqi bitumen, alongside sulfur and diesel. An established refinery relationship supports our bitumen sourcing.",
-      "The approach remains practical: understand what the customer needs, clarify the arrangements and coordinate the work. Customers can choose supply, logistics, or both.",
+      "Today, the business also coordinates Iraqi bitumen, sulfur and diesel supply. Customers can request commodity supply, logistics, or both.",
     ],
   },
   process: {
     eyebrow: "HOW IT WORKS",
-    heading: ["A clear start.", "A coordinated next step."],
+    heading: ["How to request a quotation."],
     intro:
-      "Every requirement is different. We begin with the details that matter to yours.",
+      "A useful enquiry starts with the product or cargo, quantity, origin and destination.",
     steps: [
       {
         title: "Tell us what you need",
@@ -115,16 +104,15 @@ export const en = {
     ],
   },
   work: {
-    eyebrow: "SITES · CARGO · SHIPMENTS",
-    title: "Our Work in Pictures",
-    intro:
-      "Views of ports, cargo and transport. Supplied reference images are labelled as illustrative. Tap a card to enlarge.",
+    eyebrow: "PORTS · CARGO · ROAD TRANSPORT",
+    title: "Logistics in pictures.",
+    intro: "Illustrative views of ports, cargo handling and road transport. Select a photo to enlarge.",
   },
   contact: {
     eyebrow: "START A CONVERSATION",
-    heading: ["What do you", "need to move?"],
+    heading: ["Contact sales."],
     intro:
-      "Tell us about your supply or logistics requirement. The useful starting points are your product or cargo, quantity and destination.",
+      "Email your product or cargo, quantity and destination, or call the Iraq or Türkiye number below. Include any specification or document requirements.",
   },
   footer: {
     tagline: "Supply. Coordination. Movement.",
@@ -135,7 +123,7 @@ export const en = {
       "Provisional display name · Registered identity to be confirmed",
     top: "Back to top",
     noScript:
-      "The enquiry form is a preview and cannot send information. Enable JavaScript to enlarge photos and review an enquiry.",
+      "Email or call sales using the contact details above. The email preparation tool requires JavaScript.",
   },
   ui: enUi,
 };

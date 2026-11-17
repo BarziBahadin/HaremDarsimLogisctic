@@ -12,12 +12,15 @@ import {
 } from "react";
 
 import { useLocale } from "./locale";
+import { company } from "@/lib/site-config";
 
 const serviceValues = [
   "both",
   "supply",
   "bitumen",
   "commodities",
+  "sulfur",
+  "diesel",
   "logistics",
   "vehicles",
 ] as const;
@@ -52,7 +55,6 @@ type Review = {
   email: string;
   company: string;
   requirement: string;
-  additional: string;
   service: string;
 };
 
@@ -86,11 +88,27 @@ export function EnquiryForm() {
       email: text("email"),
       company: text("company"),
       requirement: text("message"),
-      additional: text("additional"),
       service,
     });
   }
   const currentReview = review?.service === service ? review : null;
+  const reviewDetails = currentReview
+    ? {
+        [t.reviewName]: currentReview.name,
+        [t.email]: currentReview.email,
+        [t.company]: currentReview.company || t.notProvided,
+        [t.reviewService]: t.services[service],
+        [t.reviewRequirement]: currentReview.requirement,
+      }
+    : null;
+  const emailBody = reviewDetails
+    ? Object.entries(reviewDetails)
+        .map(([label, value]) => `${label}: ${value}`)
+        .join("\r\n\r\n")
+    : null;
+  const emailHref = emailBody && company.email
+    ? `mailto:${company.email}?subject=${encodeURIComponent(`${company.displayName} — ${t.services[service]}`)}&body=${encodeURIComponent(emailBody)}`
+    : null;
   return (
     <div className="enquiry-panel">
       <div className="preview-notice">
@@ -190,22 +208,6 @@ export function EnquiryForm() {
             {t.requirementHint}
           </p>
         </div>
-        <div className="field">
-          <label htmlFor="additional">
-            {t.additional} <span>{t.optional}</span>
-          </label>
-          <textarea
-            id="additional"
-            name="additional"
-            dir="auto"
-            rows={3}
-            maxLength={5000}
-            aria-describedby="additional-hint"
-          />
-          <p id="additional-hint" className="field-hint">
-            {t.additionalHint}
-          </p>
-        </div>
         <button
           className="button button-primary review-button"
           type="button"
@@ -227,22 +229,21 @@ export function EnquiryForm() {
             <strong>{t.notSent}</strong> {t.disconnected}
           </p>
           <dl id="review-details">
-            {Object.entries({
-              [t.reviewName]: currentReview.name,
-              [t.email]: currentReview.email,
-              [t.company]: currentReview.company || t.notProvided,
-              [t.reviewService]: serviceOptions.find(
-                ([value]) => value === currentReview.service,
-              )![1],
-              [t.reviewRequirement]: currentReview.requirement,
-              [t.additional]: currentReview.additional || t.notProvided,
-            }).map(([label, value]) => (
+            {Object.entries(reviewDetails!).map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
           </dl>
+          {emailHref ? (
+            <p>
+              <a className="button button-primary email-enquiry" href={emailHref}>
+                {t.sendEmail} <span aria-hidden="true">↗</span>
+              </a>
+            </p>
+          ) : null}
+          <p className="field-hint">{t.emailFallback}</p>
           <button
             type="button"
             className="text-link"

@@ -57,7 +57,7 @@ for (const locale of locales) {
     });
 
     // Each field and a service-only selection must protect the draft independently.
-    for (const id of ["name", "email", "company", "message", "additional"]) {
+    for (const id of ["name", "email", "company", "message"]) {
       const field = page.locator(`#${id}`);
       await field.fill("Draft detail");
       await language.selectOption(nextLocale);
@@ -69,17 +69,17 @@ for (const locale of locales) {
     await page.locator("#enquiry-type").selectOption("logistics");
     await language.selectOption(nextLocale);
     await expect(page.locator("#enquiry-type")).toHaveValue("logistics");
-    expect(dialogs).toBe(6);
+    expect(dialogs).toBe(5);
 
     accept = true;
     await language.selectOption(nextLocale);
-    await expect(page).toHaveURL(new RegExp(`/${nextLocale}#contact$`));
+    await page.waitForURL(new RegExp(`/${nextLocale}#contact$`));
     await expect(page.locator("#enquiry-type")).toHaveValue("both");
-    expect(dialogs).toBe(7);
+    expect(dialogs).toBe(6);
 
     // An untouched form must switch freely, without a warning.
     await page.locator("footer .language-switcher select").selectOption(locale);
     await expect(page).toHaveURL(new RegExp(`/${locale}#contact$`));
-    expect(dialogs).toBe(7);
+    expect(dialogs).toBe(6);
   });
 }

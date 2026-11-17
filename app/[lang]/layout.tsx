@@ -7,6 +7,13 @@ import { getDictionary } from "@/lib/dictionaries";
 import { isLocale, locales } from "@/lib/locales";
 import "../globals.css";
 
+const geistFont = localFont({
+  src: "../fonts/geist.ttf",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-geist",
+});
+
 const arabicFont = localFont({
   src: "../fonts/noto-sans-arabic.woff2",
   weight: "100 900",
@@ -19,7 +26,7 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 export const dynamicParams = false;
-export const viewport: Viewport = { themeColor: "#102b46" };
+export const viewport: Viewport = { themeColor: "#101010" };
 
 export async function generateMetadata({
   params,
@@ -50,7 +57,7 @@ export default async function RootLayout({
     <html
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      className={lang === "ar" ? arabicFont.variable : undefined}
+      className={`${geistFont.variable} ${lang === "ar" ? arabicFont.variable : ""}`}
     >
       <body>{children}</body>
     </html>

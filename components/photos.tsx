@@ -184,7 +184,7 @@ export function PhotoButton({
         photo={photo}
         sizes={
           children
-            ? "(max-width: 671px) calc(100vw - 40px), (max-width: 1023px) 50vw, 400px"
+            ? "(max-width: 671px) calc(100vw - 40px), (max-width: 1023px) 50vw, 508px"
             : "(max-width: 520px) calc(100vw - 40px), (max-width: 1336px) 50vw, 608px"
         }
       />

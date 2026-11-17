@@ -11,7 +11,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
-import { company, photos } from "../lib/site-config";
+import { company, photos, showcasePhotos } from "../lib/site-config";
 import { contactActions } from "../lib/contact-actions";
 import { getDictionary } from "../lib/dictionaries";
 import { locales } from "../lib/locales";
@@ -41,7 +41,8 @@ const render = (ui: ReactElement) => renderComponent(ui, {
 });
 
 // Browser tests cover Next's optimizer; unit tests inspect the image's DOM props.
-vi.mock("next/image", () => ({
+vi.mock("next/image", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/image")>()),
   default: (props: ComponentProps<"img">) => createElement("img", props),
 }));
 
@@ -49,7 +50,7 @@ afterEach(cleanup);
 
 test("supplied image assets exist, have dimensions and translated factual captions", async () => {
   const { access } = await import("node:fs/promises");
-  for (const photo of photos.filter((photo) => photo.src)) {
+  for (const photo of [...photos, ...showcasePhotos].filter((photo) => photo.src)) {
     await access(resolve("public", photo.src!.slice(1)));
     assert.ok(photo.width! > 0 && photo.height! > 0);
     assert.equal(photo.illustrative, true);
@@ -62,8 +63,8 @@ test("supplied image assets exist, have dimensions and translated factual captio
   }
 });
 
-test("all languages render translated content, form labels and photo captions with the new name", () => {
-  assert.equal(company.displayName, "Harem Dersim Logistics");
+test("all languages render buyer information and contacts without portfolio claims", () => {
+  assert.equal(company.displayName, "Harem Darsim Logistics");
   for (const locale of locales) {
     const copy = getDictionary(locale);
     const container = document.createElement("div");
@@ -75,14 +76,11 @@ test("all languages render translated content, form labels and photo captions wi
       container.querySelector('label[for="message"]')!.textContent,
       `${copy.ui.form.requirement} ${copy.ui.form.required}`,
     );
-    assert.equal(
-      container.querySelector(".placeholder-label")!.textContent,
-      copy.ui.photo.placeholder,
-    );
-    assert.equal(
-      container.querySelector("#gallery .photo-caption")!.textContent,
-      `${localizePhoto(photos[0], locale).title}↗`,
-    );
+    assert.equal(container.querySelector(".placeholder-label"), null);
+    assert.equal(container.querySelectorAll("#gallery .gallery-item").length, showcasePhotos.length);
+    assert.equal(container.querySelectorAll(".commodity-list li").length, 3);
+    assert.ok(container.querySelector(".company-facts")!.textContent!.includes("2022"));
+    assert.ok(container.querySelector(".company-facts")!.textContent!.includes("4571509065"));
     assert.ok(
       container
         .querySelector(".about-copy")!
@@ -93,14 +91,14 @@ test("all languages render translated content, form labels and photo captions wi
       container.querySelectorAll(".language-switcher select").length,
       3,
     );
-    assert.equal(copy.services.cards.length, 4);
+    assert.equal(copy.services.cards.length, 3);
     assert.equal(copy.process.steps.length, 3);
     assert.deepEqual(
       [...container.querySelectorAll("#contact-details a")].map((link) =>
         link.getAttribute("href"),
       ),
       [
-        "mailto:info@haremdersim.com",
+        "mailto:haremdarsim6@gmail.com",
         "tel:+9647710297793",
         "tel:+905424093372",
       ],
@@ -160,22 +158,17 @@ test("server-rendered page contains content, labelled fields and valid internal 
   const container = document.createElement("div");
   container.innerHTML = markup;
   assert.equal(container.querySelectorAll("h1").length, 1);
-  assert.equal(container.querySelectorAll(".service-card").length, 4);
-  assert.equal(container.querySelectorAll(".brand-logo").length, 2);
+  assert.equal(container.querySelectorAll(".service-card").length, 3);
+  assert.equal(container.querySelectorAll(".brand-logo").length, 1);
   for (const image of container.querySelectorAll<HTMLImageElement>(
     ".brand-logo",
   )) {
     assert.equal(image.getAttribute("src"), company.logo!.src);
     assert.equal(image.alt, company.logo!.alt);
   }
-  assert.match(
-    container.querySelector(".hero-intro")!.textContent!,
-    /coordination\.\s+Together/,
-  );
-  assert.equal(
-    container.querySelectorAll("#gallery .gallery-item").length,
-    photos.length,
-  );
+  assert.ok(container.querySelector(".hero-intro")!.textContent!.includes("Bitumen, sulfur and diesel"));
+  assert.equal(container.querySelectorAll("#gallery .gallery-item").length, showcasePhotos.length);
+  assert.equal(container.querySelectorAll("textarea").length, 1);
   assert.ok(container.textContent?.includes(company.displayName));
   for (const link of container.querySelectorAll('a[href^="#"]'))
     assert.ok(container.querySelector(link.getAttribute("href")!));
@@ -212,7 +205,7 @@ test("service links select the matching enquiry while preserving typed details",
     </EnquiryProvider>,
   );
   fireEvent.change(
-    screen.getByLabelText("Additional details", { exact: false }),
+    screen.getByLabelText("Product, cargo and delivery details", { exact: false }),
     { target: { value: "Keep these details" } },
   );
   await user.click(screen.getByRole("link", { name: "Plan logistics" }));
@@ -222,7 +215,7 @@ test("service links select the matching enquiry while preserving typed details",
   );
   assert.equal(
     (
-      screen.getByLabelText("Additional details", {
+      screen.getByLabelText("Product, cargo and delivery details", {
         exact: false,
       }) as HTMLTextAreaElement
     ).value,
@@ -230,7 +223,7 @@ test("service links select the matching enquiry while preserving typed details",
   );
 });
 
-test("enquiry validates required fields, safely reviews extra details and never sends data", async () => {
+test("enquiry validates required fields, safely encodes the combined requirement into an email without sending data", async () => {
   const user = userEvent.setup();
   const originalFetch = globalThis.fetch;
   let requests = 0;
@@ -244,9 +237,9 @@ test("enquiry validates required fields, safely reviews extra details and never 
         <EnquiryForm />
       </EnquiryProvider>,
     );
-    await user.click(screen.getByRole("button", { name: /Review enquiry/ }));
+    await user.click(screen.getByRole("button", { name: /Prepare email/ }));
     assert.equal(
-      screen.queryByRole("heading", { name: "Your enquiry preview" }),
+      screen.queryByRole("heading", { name: "Your enquiry email" }),
       null,
     );
     fireEvent.change(screen.getByLabelText("Your name", { exact: false }), {
@@ -256,36 +249,43 @@ test("enquiry validates required fields, safely reviews extra details and never 
       target: { value: "reviewer@example.invalid" },
     });
     fireEvent.change(
-      screen.getByLabelText("Your requirement", { exact: false }),
+      screen.getByLabelText("Product, cargo and delivery details", { exact: false }),
       { target: { value: "Bitumen supply enquiry" } },
     );
     const extra = "<img src=x onerror=alert(1)>\nPlease discuss packaging.";
     fireEvent.change(
-      screen.getByLabelText("Additional details", { exact: false }),
+      screen.getByLabelText("Product, cargo and delivery details", { exact: false }),
       { target: { value: extra } },
     );
-    await user.click(screen.getByRole("button", { name: /Review enquiry/ }));
+    await user.click(screen.getByRole("button", { name: /Prepare email/ }));
     const heading = await screen.findByRole("heading", {
-      name: "Your enquiry preview",
+      name: "Your enquiry email",
     });
     assert.equal(document.activeElement, heading);
-    assert.ok(screen.getByText("Nothing has been sent."));
+    assert.ok(screen.getByText("Your email has not been sent yet."));
     assert.ok(
       document.querySelector("#review-details")?.textContent?.includes(extra),
     );
     assert.equal(document.querySelectorAll("#review-details img").length, 0);
+    const emailLink = screen.getByRole("link", { name: /Open email app/ });
+    const emailUrl = new URL(emailLink.getAttribute("href")!);
+    assert.equal(emailUrl.pathname, "haremdarsim6@gmail.com");
+    assert.ok(emailUrl.searchParams.get("body")!.includes(extra));
+    assert.ok(emailUrl.searchParams.get("body")!.includes("reviewer@example.invalid"));
+    assert.ok(emailUrl.searchParams.get("subject")!.includes("Supply & logistics"));
+
     assert.equal(requests, 0);
     assert.equal(window.localStorage.length, 0);
     assert.equal(window.sessionStorage.length, 0);
     assert.equal(window.location.search, "");
     await user.click(screen.getByRole("button", { name: /Back to editing/ }));
     assert.equal(
-      screen.queryByRole("heading", { name: "Your enquiry preview" }),
+      screen.queryByRole("heading", { name: "Your enquiry email" }),
       null,
     );
     assert.equal(
       (
-        screen.getByLabelText("Additional details", {
+        screen.getByLabelText("Product, cargo and delivery details", {
           exact: false,
         }) as HTMLTextAreaElement
       ).value,
@@ -310,7 +310,7 @@ test("gallery and service photos open the same viewer with keyboard navigation a
     screen.getAllByRole("button", { name: /^Enlarge/ }).length,
     photos.length + 1,
   );
-  const gallery = screen.getByRole("list", { name: "Work photos" });
+  const gallery = screen.getByRole("list", { name: "Photo showcase" });
   for (const photo of photos) {
     const card = gallery.querySelector<HTMLButtonElement>(
       `button[aria-label="Enlarge ${photo.title}${photo.src ? "" : " placeholder"}"]`,
