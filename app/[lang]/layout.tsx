@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import { company } from "@/lib/site-config";
 import { getDictionary } from "@/lib/dictionaries";
 import { isLocale, locales } from "@/lib/locales";
+import "@ui-sdk/core/web.css";
 import "../globals.css";
 
 const geistFont = localFont({
