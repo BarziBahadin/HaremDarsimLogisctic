@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useState } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";
 import { Wordmark } from "./wordmark";
 import { LanguageSwitcher, useLocale } from "./locale";
 
@@ -39,25 +40,7 @@ function NavigationLinks() {
 
 export function Header() {
   const { ui } = useLocale();
-  const menu = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    function dismissOutside(event: PointerEvent) {
-      if (menu.current?.open && !menu.current.contains(event.target as Node))
-        menu.current.open = false;
-    }
-    function dismissWithEscape(event: KeyboardEvent) {
-      if (event.key === "Escape" && menu.current?.open) {
-        menu.current.open = false;
-        menu.current.querySelector("summary")?.focus();
-      }
-    }
-    document.addEventListener("pointerdown", dismissOutside);
-    document.addEventListener("keydown", dismissWithEscape);
-    return () => {
-      document.removeEventListener("pointerdown", dismissOutside);
-      document.removeEventListener("keydown", dismissWithEscape);
-    };
-  }, []);
+  const [open, setOpen] = useState(false);
   return (
     <header className="site-header">
       <div className="container header-inner">
@@ -66,27 +49,35 @@ export function Header() {
           <NavigationLinks />
           <LanguageSwitcher />
         </nav>
-        <details className="mobile-menu" ref={menu}>
-          <summary aria-label={ui.nav.label} aria-controls="mobile-nav">
-            <span className="menu-label-open">{ui.nav.menu}</span>
-            <span className="menu-label-close">{ui.nav.close}</span>
-            <svg className="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path className="menu-bars" d="M4 7h16M4 12h16M4 17h16" />
-              <path className="menu-close" d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </summary>
-          <nav
-            id="mobile-nav"
-            aria-label={ui.nav.mobile}
-            onClick={(event) => {
-              if ((event.target as HTMLElement).closest("a") && menu.current)
-                menu.current.open = false;
-            }}
-          >
-            <NavigationLinks />
-            <LanguageSwitcher />
-          </nav>
-        </details>
+        <div className="mobile-menu" data-open={open ? "" : undefined}>
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger className="mobile-menu-trigger" aria-label={ui.nav.label}>
+              <span className="menu-label-open">{ui.nav.menu}</span>
+              <span className="menu-label-close">{ui.nav.close}</span>
+              <svg className="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path className="menu-bars" d="M4 7h16M4 12h16M4 17h16" />
+                <path className="menu-close" d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            </PopoverTrigger>
+            <PopoverContent
+              className="mobile-menu-panel"
+              inline
+              keepMounted
+              aria-label={ui.nav.mobile}
+            >
+              <nav
+                id="mobile-nav"
+                aria-label={ui.nav.mobile}
+                onClick={(event) => {
+                  if ((event.target as HTMLElement).closest("a")) setOpen(false);
+                }}
+              >
+                <NavigationLinks />
+                <LanguageSwitcher />
+              </nav>
+            </PopoverContent>
+          </Popover>
+        </div>
       </div>
     </header>
   );

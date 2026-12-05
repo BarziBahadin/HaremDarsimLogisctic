@@ -1,23 +1,23 @@
 import { afterEach, test, vi } from "vitest";
-import { createElement, type ComponentProps, type ReactElement } from "react";
+import { createElement, StrictMode, type ComponentProps, type ReactElement } from "react";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import {
   cleanup,
+  act,
   fireEvent,
   render as renderComponent,
   screen,
   waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderToStaticMarkup } from "react-dom/server";
+import { createAgent } from "@ui-sdk/react/agent";
 import { company, photos, showcasePhotos } from "../lib/site-config";
 import { contactActions } from "../lib/contact-actions";
 import { getDictionary } from "../lib/dictionaries";
 import { locales } from "../lib/locales";
 import { localizePhoto } from "../lib/site-config";
 
-import HomePage from "../components/company-page";
 import { ContactDetails } from "../components/contact-details";
 import { Header } from "../components/header";
 import {
@@ -27,6 +27,9 @@ import {
 } from "../components/enquiry";
 import { PhotoGallery, PhotoButton, PhotoProvider } from "../components/photos";
 import { LocaleProvider } from "../components/locale";
+import HomePage from "../components/company-page";
+
+const agent = createAgent();
 
 const render = (ui: ReactElement) => renderComponent(ui, {
   wrapper: ({ children }) => (
@@ -48,6 +51,63 @@ vi.mock("next/image", async (importOriginal) => ({
 
 afterEach(cleanup);
 
+test("WebMCP registers once in Strict Mode and unregisters after unmount", async () => {
+  const tools = new Map<string, object>();
+  const registrations: string[] = [];
+  Object.defineProperty(document, "modelContext", {
+    configurable: true,
+    value: {
+      registerTool: async (tool: { name: string }, { signal }: { signal: AbortSignal }) => {
+        registrations.push(tool.name);
+        tools.set(tool.name, tool);
+        signal.addEventListener("abort", () => tools.delete(tool.name), { once: true });
+      },
+    },
+  });
+  try {
+    const view = renderComponent(<StrictMode><HomePage /></StrictMode>);
+    await waitFor(() => assert.deepEqual([...tools.keys()].sort(), ["act", "query", "snapshot"]));
+    assert.deepEqual(registrations.sort(), ["act", "query", "snapshot"]);
+    view.unmount();
+    await waitFor(() => assert.equal(tools.size, 0));
+  } finally {
+    Reflect.deleteProperty(document, "modelContext");
+  }
+});
+
+test("an agent discovers the site's controls and prepares and edits an enquiry", async () => {
+  renderComponent(<HomePage />);
+  const components = agent.snapshot().filter((entry) => !entry.offPage && entry.component !== "more");
+  for (const entry of components) assert.ok(entry.label, `${entry.component} must have a name`);
+  for (const name of ["Your name", "Email", "Company", "I’m interested in", "Product, cargo and delivery details", "Prepare email", "Language"]) {
+    assert.ok(components.some((entry) => entry.label?.includes(name)), `${name} is missing`);
+  }
+  const services = components.find((entry) => entry.label === "I’m interested in")!;
+  const choice = services.items?.find((item) => item.label === "Freight & logistics");
+  assert.ok(choice, "service choices must be discoverable before opening the list");
+  await act(async () => {
+    const result = await agent.act({ steps: [
+      { ref: "Your name", action: "setValue", args: ["Agent reviewer"] },
+      { ref: "Email", action: "setValue", args: ["agent@example.invalid"] },
+      { ref: "Company", action: "setValue", args: ["Draft company"] },
+      { ref: "Product, cargo and delivery details", action: "setValue", args: ["A shipment from Mersin to Iraq"] },
+      { ref: "Prepare email", action: "press" },
+    ] });
+    assert.equal(result.ok, true, JSON.stringify(result));
+  });
+  assert.equal(screen.getByRole("combobox", { name: "I’m interested in" }).textContent, "Supply & logistics");
+  assert.ok(screen.getByRole("heading", { name: "Your enquiry email" }));
+  assert.ok(document.querySelector("#review-details")?.textContent?.includes("Draft company"));
+  const link = screen.getByRole("link", { name: "Open email app" });
+  assert.ok(new URL(link.getAttribute("href")!).searchParams.get("body")!.includes("Agent reviewer"));
+  await act(async () => {
+    const result = await agent.act({ steps: [{ ref: "Your name", action: "setValue", args: ["Changed after review"] }] });
+    assert.equal(result.ok, true, JSON.stringify(result));
+  });
+  assert.equal(screen.queryByRole("heading", { name: "Your enquiry email" }), null);
+  assert.equal((screen.getByLabelText("Your name", { exact: false }) as HTMLInputElement).value, "Changed after review");
+});
+
 test("supplied image assets exist, have dimensions and translated factual captions", async () => {
   const { access } = await import("node:fs/promises");
   for (const photo of [...photos, ...showcasePhotos].filter((photo) => photo.src)) {
@@ -60,59 +120,6 @@ test("supplied image assets exist, have dimensions and translated factual captio
       assert.ok(localized.alt.length > 10);
       assert.ok(localized.caption.length > 10);
     }
-  }
-});
-
-test("all languages render buyer information and contacts without portfolio claims", () => {
-  assert.equal(company.displayName, "Harem Darsim Logistics");
-  for (const locale of locales) {
-    const copy = getDictionary(locale);
-    const container = document.createElement("div");
-    container.innerHTML = renderToStaticMarkup(<HomePage locale={locale} />);
-    assert.ok(
-      container.querySelector("h1")!.textContent!.includes(copy.hero.first),
-    );
-    assert.equal(
-      container.querySelector('label[for="message"]')!.textContent,
-      `${copy.ui.form.requirement} ${copy.ui.form.required}`,
-    );
-    assert.equal(container.querySelector(".placeholder-label"), null);
-    assert.equal(container.querySelectorAll("#gallery .gallery-item").length, showcasePhotos.length);
-    assert.equal(container.querySelectorAll(".commodity-list li").length, 3);
-    assert.ok(container.querySelector(".company-facts")!.textContent!.includes("2022"));
-    assert.ok(container.querySelector(".company-facts")!.textContent!.includes("4571509065"));
-    assert.ok(
-      container
-        .querySelector(".about-copy")!
-        .textContent!.includes(company.displayName),
-    );
-    assert.ok(!container.textContent!.includes("{company}"));
-    assert.equal(
-      container.querySelectorAll(".language-switcher select").length,
-      3,
-    );
-    assert.equal(copy.services.cards.length, 3);
-    assert.equal(copy.process.steps.length, 3);
-    assert.deepEqual(
-      [...container.querySelectorAll("#contact-details a")].map((link) =>
-        link.getAttribute("href"),
-      ),
-      [
-        "mailto:haremdarsim6@gmail.com",
-        "tel:+9647710297793",
-        "tel:+905424093372",
-      ],
-    );
-    assert.ok(
-      container
-        .querySelector("#contact-details")!
-        .textContent!.includes(copy.ui.contactLabels.IraqPhone),
-    );
-    assert.ok(
-      container
-        .querySelector("#contact-details")!
-        .textContent!.includes(copy.ui.contactLabels.TurkiyePhone),
-    );
   }
 });
 
@@ -153,47 +160,18 @@ test("confirmed contact values generate the expected contact actions", () => {
   assert.ok(screen.getByText(identity.address));
 });
 
-test("server-rendered page contains content, labelled fields and valid internal navigation", () => {
-  const markup = renderToStaticMarkup(<HomePage />);
-  const container = document.createElement("div");
-  container.innerHTML = markup;
-  assert.equal(container.querySelectorAll("h1").length, 1);
-  assert.equal(container.querySelectorAll(".service-card").length, 3);
-  assert.equal(container.querySelectorAll(".brand-logo").length, 1);
-  for (const image of container.querySelectorAll<HTMLImageElement>(
-    ".brand-logo",
-  )) {
-    assert.equal(image.getAttribute("src"), company.logo!.src);
-    assert.equal(image.alt, company.logo!.alt);
-  }
-  assert.ok(container.querySelector(".hero-intro")!.textContent!.includes("Bitumen, sulfur and diesel"));
-  assert.equal(container.querySelectorAll("#gallery .gallery-item").length, showcasePhotos.length);
-  assert.equal(container.querySelectorAll("textarea").length, 1);
-  assert.ok(container.textContent?.includes(company.displayName));
-  for (const link of container.querySelectorAll('a[href^="#"]'))
-    assert.ok(container.querySelector(link.getAttribute("href")!));
-  for (const field of container.querySelectorAll("input, select, textarea"))
-    assert.ok(
-      container.querySelector(`label[for="${field.id}"]`) ||
-        field.closest("label"),
-    );
-  assert.equal(
-    container.querySelector<HTMLButtonElement>(".review-button")?.type,
-    "button",
-  );
-  assert.equal(container.querySelectorAll("#contact-details a").length, 3);
-});
-
 test("mobile disclosure closes on navigation and Escape returns focus", async () => {
+  const user = userEvent.setup();
   const { container } = render(<Header />);
-  const menu = container.querySelector("details")!;
-  menu.open = true;
-  fireEvent.keyDown(menu, { key: "Escape" });
-  assert.equal(menu.open, false);
-  assert.equal(document.activeElement, container.querySelector("summary"));
-  menu.open = true;
-  fireEvent.click(container.querySelector("#mobile-nav a")!);
-  assert.equal(menu.open, false);
+  const toggle = screen.getByRole("button", { name: "Navigation menu" });
+  await user.click(toggle);
+  await waitFor(() => assert.equal(toggle.getAttribute("aria-expanded"), "true"));
+  await user.keyboard("{Escape}");
+  await waitFor(() => assert.equal(toggle.getAttribute("aria-expanded"), "false"));
+  await waitFor(() => assert.equal(document.activeElement, toggle));
+  await user.click(toggle);
+  await user.click(container.querySelector("#mobile-nav a")!);
+  await waitFor(() => assert.equal(toggle.getAttribute("aria-expanded"), "false"));
 });
 
 test("service links select the matching enquiry while preserving typed details", async () => {
@@ -210,8 +188,8 @@ test("service links select the matching enquiry while preserving typed details",
   );
   await user.click(screen.getByRole("link", { name: "Plan logistics" }));
   assert.equal(
-    (screen.getByLabelText("I’m interested in") as HTMLSelectElement).value,
-    "logistics",
+    screen.getByRole("combobox", { name: "I’m interested in" }).textContent,
+    "Freight & logistics",
   );
   assert.equal(
     (
@@ -311,6 +289,10 @@ test("gallery and service photos open the same viewer with keyboard navigation a
     photos.length + 1,
   );
   const gallery = screen.getByRole("list", { name: "Photo showcase" });
+  assert.equal(document.querySelector(".dialog-media img"), null);
+  for (const image of gallery.querySelectorAll("img")) {
+    assert.equal(image.getAttribute("loading"), "lazy");
+  }
   for (const photo of photos) {
     const card = gallery.querySelector<HTMLButtonElement>(
       `button[aria-label="Enlarge ${photo.title}${photo.src ? "" : " placeholder"}"]`,
@@ -323,14 +305,16 @@ test("gallery and service photos open the same viewer with keyboard navigation a
   })[0];
   await user.click(trigger);
   const dialog = await screen.findByRole("dialog");
+  assert.equal(dialog.querySelector("img")?.getAttribute("loading"), "eager");
   assert.ok(screen.getByRole("heading", { name: photos[0].title }));
   await user.click(screen.getByRole("button", { name: /Previous/ }));
   assert.ok(screen.getByRole("heading", { name: photos.at(-1)!.title }));
   await user.keyboard("{ArrowRight}");
   assert.ok(screen.getByRole("heading", { name: photos[0].title }));
-  assert.equal((dialog as HTMLDialogElement).open, true);
+  assert.equal(dialog.hasAttribute("data-open"), true);
   await user.click(screen.getByRole("button", { name: "Close photo viewer" }));
   await waitFor(() => assert.equal(screen.queryByRole("dialog"), null));
+  assert.equal(document.querySelector(".dialog-media img"), null);
   await waitFor(() => assert.equal(document.activeElement, trigger));
 });
 

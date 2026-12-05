@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { getDictionary } from "../../lib/dictionaries";
 import { locales } from "../../lib/locales";
+import { languageNames } from "../../lib/locales";
+import { chooseOption } from "./select";
 
 for (const locale of locales) {
   test(`${locale}: required fields reject whitespace and recover after editing`, async ({
@@ -45,41 +47,35 @@ for (const locale of locales) {
     const t = getDictionary(locale).ui.form;
     const nextLocale = locale === "en" ? "ar" : "en";
     await page.goto(`/${locale}#contact`);
-    const language = page.locator("footer .language-switcher select");
-    let dialogs = 0;
-    let accept = false;
-    page.on("dialog", async (dialog) => {
-      dialogs++;
-      expect(dialog.type()).toBe("confirm");
-      expect(dialog.message()).toBe(t.discardDraft);
-      if (accept) await dialog.accept();
-      else await dialog.dismiss();
-    });
+    const language = page.locator("footer .language-switcher .select-trigger");
 
     // Each field and a service-only selection must protect the draft independently.
     for (const id of ["name", "email", "company", "message"]) {
       const field = page.locator(`#${id}`);
       await field.fill("Draft detail");
-      await language.selectOption(nextLocale);
+      await chooseOption(language, languageNames[nextLocale]);
+      const confirmation = page.getByRole("alertdialog", { name: t.discardTitle });
+      await expect(confirmation).toContainText(t.discardDraft);
+      await expect(confirmation.getByRole("button", { name: t.keepDraft })).toBeFocused();
+      await confirmation.getByRole("button", { name: t.keepDraft }).click();
       await expect(page).toHaveURL(new RegExp(`/${locale}#contact$`));
-      await expect(language).toHaveValue(locale);
+      await expect(language).toHaveText(languageNames[locale]);
       await expect(field).toHaveValue("Draft detail");
       await field.fill("");
     }
-    await page.locator("#enquiry-type").selectOption("logistics");
-    await language.selectOption(nextLocale);
-    await expect(page.locator("#enquiry-type")).toHaveValue("logistics");
-    expect(dialogs).toBe(5);
+    await chooseOption(page.locator("#enquiry-type"), t.services.logistics);
+    await chooseOption(language, languageNames[nextLocale]);
+    await page.getByRole("button", { name: t.keepDraft }).click();
+    await expect(page.locator("#enquiry-type")).toHaveText(t.services.logistics);
 
-    accept = true;
-    await language.selectOption(nextLocale);
+    await chooseOption(language, languageNames[nextLocale]);
+    await page.getByRole("button", { name: t.discardContinue }).click();
     await page.waitForURL(new RegExp(`/${nextLocale}#contact$`));
-    await expect(page.locator("#enquiry-type")).toHaveValue("both");
-    expect(dialogs).toBe(6);
+    await expect(page.locator("#enquiry-type")).toHaveText(getDictionary(nextLocale).ui.form.services.both);
 
     // An untouched form must switch freely, without a warning.
-    await page.locator("footer .language-switcher select").selectOption(locale);
+    await chooseOption(page.locator("footer .language-switcher .select-trigger"), languageNames[locale]);
     await expect(page).toHaveURL(new RegExp(`/${locale}#contact$`));
-    expect(dialogs).toBe(6);
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
   });
 }

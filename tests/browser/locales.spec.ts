@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { getDictionary } from "../../lib/dictionaries";
+import { chooseOption } from "./select";
+import { languageNames } from "../../lib/locales";
 import { company } from "../../lib/site-config";
 
 for (const locale of ["ar", "tr"] as const) {
@@ -24,14 +26,14 @@ for (const locale of ["ar", "tr"] as const) {
     await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
     expect(await overflow()).toBe(false);
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
-    const toggle = page.locator(".mobile-menu summary");
+    const toggle = page.locator(".mobile-menu-trigger");
     if (await toggle.isVisible()) {
       await toggle.click();
       await expect(page.locator("#mobile-nav")).toContainText(copy.ui.nav.enquiry);
       await page.keyboard.press("Escape");
     }
     await page.locator(".commodity-list a").first().click();
-    await expect(page.getByLabel(copy.ui.form.interested)).toHaveValue("bitumen");
+    await expect(page.getByRole("combobox", { name: copy.ui.form.interested })).toHaveText(copy.ui.form.services.bitumen);
     const name = locale === "ar" ? "مراجع المبيعات" : "Satış kullanıcısı";
     await page.locator("#name").fill(name);
     await page.locator("#email").fill("reviewer@example.invalid");
@@ -54,7 +56,7 @@ for (const locale of ["ar", "tr"] as const) {
 test("language selection keeps the current section and survives reload", async ({ page }) => {
   await page.goto("/en#contact");
   for (const locale of ["ar", "tr", "en"] as const) {
-    await page.locator("footer .language-switcher select").selectOption(locale);
+    await chooseOption(page.locator("footer .language-switcher .select-trigger"), languageNames[locale]);
     await page.waitForURL(new RegExp(`/${locale}#contact$`));
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await page.reload();

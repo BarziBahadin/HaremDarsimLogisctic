@@ -10,6 +10,18 @@ import {
   type ComponentProps,
   type FormEvent,
 } from "react";
+import { Button } from "@ui-sdk/react/button";
+import { Field, FieldDescription, FieldLabel } from "@ui-sdk/react/field";
+import { Input } from "@ui-sdk/react/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectTrigger,
+  SelectValue,
+} from "@ui-sdk/react/select";
+import { Textarea } from "@ui-sdk/react/textarea";
 
 import { useLocale } from "./locale";
 import { company } from "@/lib/site-config";
@@ -44,9 +56,12 @@ export function EnquiryLink({
 }: { service: Service } & ComponentProps<"a">) {
   const enquiry = useContext(EnquiryContext)!;
   return (
-    <a {...props} href="#contact" onClick={() => enquiry.setService(service)}>
+    <Button
+      render={<a {...props} href="#contact" />}
+      onClick={() => enquiry.setService(service)}
+    >
       {children}
-    </a>
+    </Button>
   );
 }
 
@@ -72,6 +87,15 @@ export function EnquiryForm() {
   useEffect(() => {
     if (review) reviewTitle.current?.focus();
   }, [review]);
+
+  function invalidateReview() {
+    setReview(null);
+    for (const field of form.current?.querySelectorAll<
+      HTMLInputElement | HTMLTextAreaElement
+    >("[required]") ?? []) {
+      field.setCustomValidity("");
+    }
+  }
 
   function preview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -115,38 +139,27 @@ export function EnquiryForm() {
         <strong>{t.preview}</strong>
         <p>{t.previewNote}</p>
       </div>
-      <form
-        id="enquiry-form"
-        ref={form}
-        onSubmit={preview}
-        onInput={(event) => {
-          setReview(null);
-          const field = event.target as
-            | HTMLInputElement
-            | HTMLTextAreaElement
-            | HTMLSelectElement;
-          field.setCustomValidity("");
-        }}
-      >
+      <form id="enquiry-form" ref={form} onSubmit={preview}>
         <div className="form-row">
-          <div className="field">
-            <label htmlFor="name">
+          <Field className="field">
+            <FieldLabel render={<label htmlFor="name" />}>
               {t.name} <span>{t.required}</span>
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               id="name"
               name="name"
               dir="auto"
               autoComplete="name"
               required
               maxLength={120}
+              onValueChange={invalidateReview}
             />
-          </div>
-          <div className="field">
-            <label htmlFor="email">
+          </Field>
+          <Field className="field">
+            <FieldLabel render={<label htmlFor="email" />}>
               {t.email} <span>{t.required}</span>
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               id="email"
               name="email"
               dir="ltr"
@@ -155,46 +168,54 @@ export function EnquiryForm() {
               spellCheck={false}
               required
               maxLength={200}
+              onValueChange={invalidateReview}
             />
-          </div>
+          </Field>
         </div>
         <div className="form-row">
-          <div className="field">
-            <label htmlFor="company">
+          <Field className="field">
+            <FieldLabel render={<label htmlFor="company" />}>
               {t.company} <span>{t.optional}</span>
-            </label>
-            <input
+            </FieldLabel>
+            <Input
               id="company"
               name="company"
               dir="auto"
               autoComplete="organization"
               maxLength={160}
+              onValueChange={invalidateReview}
             />
-          </div>
-          <div className="field">
-            <label htmlFor="enquiry-type">{t.interested}</label>
-            <select
-              id="enquiry-type"
+          </Field>
+          <Field className="field">
+            <FieldLabel render={<label htmlFor="enquiry-type" />}>{t.interested}</FieldLabel>
+            <Select
+              items={serviceOptions.map(([value, label]) => ({ value, label }))}
               name="service"
               value={service}
-              onChange={(event) => {
-                setService(event.target.value as Service);
-                setReview(null);
+              onValueChange={(value) => {
+                if (value) setService(value as Service);
+                invalidateReview();
               }}
             >
-              {serviceOptions.map(([value, label]) => (
-                <option value={value} key={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
+              <SelectTrigger id="enquiry-type" className="select-trigger">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="select-content">
+                {serviceOptions.map(([value, label]) => (
+                  <SelectItem value={value} key={value}>
+                    {label}
+                    <SelectItemIndicator />
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
         </div>
-        <div className="field">
-          <label htmlFor="message">
+        <Field className="field">
+          <FieldLabel render={<label htmlFor="message" />}>
             {t.requirement} <span>{t.required}</span>
-          </label>
-          <textarea
+          </FieldLabel>
+          <Textarea
             ref={message}
             id="message"
             name="message"
@@ -202,19 +223,19 @@ export function EnquiryForm() {
             rows={4}
             required
             maxLength={5000}
-            aria-describedby="message-hint"
+            onValueChange={invalidateReview}
           />
-          <p id="message-hint" className="field-hint">
+          <FieldDescription id="message-hint" className="field-hint">
             {t.requirementHint}
-          </p>
-        </div>
-        <button
+          </FieldDescription>
+        </Field>
+        <Button
           className="button button-primary review-button"
           type="button"
           onClick={() => form.current?.requestSubmit()}
         >
           {t.review} <span aria-hidden="true">↗</span>
-        </button>
+        </Button>
       </form>
       {currentReview ? (
         <section
@@ -238,13 +259,13 @@ export function EnquiryForm() {
           </dl>
           {emailHref ? (
             <p>
-              <a className="button button-primary email-enquiry" href={emailHref}>
+              <Button className="button button-primary email-enquiry" render={<a href={emailHref} />}>
                 {t.sendEmail} <span aria-hidden="true">↗</span>
-              </a>
+              </Button>
             </p>
           ) : null}
           <p className="field-hint">{t.emailFallback}</p>
-          <button
+          <Button
             type="button"
             className="text-link"
             onClick={() => {
@@ -253,7 +274,7 @@ export function EnquiryForm() {
             }}
           >
             {t.edit} <span aria-hidden="true">↑</span>
-          </button>
+          </Button>
         </section>
       ) : null}
     </div>

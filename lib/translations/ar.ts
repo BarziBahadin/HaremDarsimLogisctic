@@ -155,6 +155,9 @@ export const ar: Dictionary = {
       requiredText: "أدخل نصاً، وليس مسافات فقط.",
       discardDraft:
         "لديك مسودة استفسار. سيؤدي تغيير اللغة إلى مسحها. هل تريد تجاهل المسودة والمتابعة؟",
+      discardTitle: "تغيير اللغة؟",
+      keepDraft: "متابعة التحرير",
+      discardContinue: "تجاهل المسودة والمتابعة",
       optional: "(اختياري)",
       interested: "أرغب في",
       services: {

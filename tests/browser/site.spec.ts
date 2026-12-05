@@ -1,13 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { getDictionary } from "../../lib/dictionaries";
 import { company } from "../../lib/site-config";
 
 test("mobile menu has clear tap targets and dismisses with outside click or Escape", async ({ page }, testInfo) => {
   test.skip(page.viewportSize()!.width > 1100, "Mobile navigation is hidden on desktop.");
   await page.goto("/");
   const menu = page.locator(".mobile-menu");
-  const toggle = menu.locator("summary");
+  const toggle = menu.locator(".mobile-menu-trigger");
   await toggle.click();
-  await expect(menu).toHaveAttribute("open");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const nav = page.getByRole("navigation", { name: "Mobile navigation" });
   await expect(nav).toBeVisible();
   for (const link of await nav.getByRole("link").all()) {
@@ -18,10 +19,10 @@ test("mobile menu has clear tap targets and dismisses with outside click or Esca
   }
   await page.screenshot({ path: testInfo.outputPath("mobile-menu.png") });
   await page.locator(".site-header .wordmark").click();
-  await expect(menu).not.toHaveAttribute("open");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
   await page.keyboard.press("Escape");
-  await expect(menu).not.toHaveAttribute("open");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toBeFocused();
 });
 
@@ -53,20 +54,20 @@ test("each commodity selects its enquiry without losing the combined requirement
   const links = page.locator(".commodity-list a");
   for (const [index, service] of ["bitumen", "sulfur", "diesel"].entries()) {
     await links.nth(index).click();
-    await expect(page.locator("#enquiry-type")).toHaveValue(service);
+    await expect(page.locator("#enquiry-type")).toHaveText(getDictionary("en").ui.form.services[service as "bitumen" | "sulfur" | "diesel"]);
     await expect(page.locator("#message")).toHaveValue("100 tonnes; packaging and documents to confirm.");
   }
-  await expect(page.locator("textarea")).toHaveCount(1);
+  await expect(page.locator('[data-slot="textarea"]')).toHaveCount(1);
 });
 
 test("navigation and enquiry prepare an encoded sales email and preserve editing", async ({ page }) => {
   await page.goto("/");
-  if (page.viewportSize()!.width <= 1100) await page.locator(".mobile-menu summary").click();
+  if (page.viewportSize()!.width <= 1100) await page.locator(".mobile-menu-trigger").click();
   const nav = page.locator(page.viewportSize()!.width <= 1100 ? "#mobile-nav" : "#site-nav");
   await nav.getByRole("link", { name: "How to order" }).click();
   await expect(page).toHaveURL(/#process$/);
   await page.getByRole("link", { name: "Plan your logistics" }).click();
-  await expect(page.locator("#enquiry-type")).toHaveValue("logistics");
+  await expect(page.locator("#enquiry-type")).toHaveText("Freight & logistics");
   await page.locator("#name").fill("مراجع Önizleme");
   await page.locator("#email").fill("reviewer@example.invalid");
   const requirement = "Transport & packaging\nCollection: Mersin → Iraq";

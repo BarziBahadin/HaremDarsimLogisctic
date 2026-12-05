@@ -157,6 +157,9 @@ export const tr: Dictionary = {
       requiredText: "Yalnızca boşluk yerine metin girin.",
       discardDraft:
         "Bir bilgi talebi taslağınız var. Dili değiştirmek taslağı siler. Taslağı silip devam etmek istiyor musunuz?",
+      discardTitle: "Dil değiştirilsin mi?",
+      keepDraft: "Düzenlemeye devam et",
+      discardContinue: "Taslağı sil ve devam et",
       optional: "(isteğe bağlı)",
       interested: "İlgilendiğim hizmet",
       services: {

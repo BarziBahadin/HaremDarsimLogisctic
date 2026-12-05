@@ -34,6 +34,9 @@ export const enUi = {
     requiredText: "Enter text, not just spaces.",
     discardDraft:
       "You have an enquiry draft. Changing language will clear it. Discard the draft and continue?",
+    discardTitle: "Change language?",
+    keepDraft: "Keep editing",
+    discardContinue: "Discard draft and continue",
     optional: "(optional)",
     interested: "I’m interested in",
     services: {

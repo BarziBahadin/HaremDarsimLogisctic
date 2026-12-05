@@ -2,20 +2,27 @@
 
 import Image from "next/image";
 import {
-  useCallback,
   createContext,
   useContext,
-  useEffect,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { Button } from "@ui-sdk/react/button";
+import {
+  createDialogController,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@ui-sdk/react/dialog";
 import type { LocalizedPhoto } from "@/lib/site-config";
 
 import { useLocale } from "./locale";
 
 const PhotoContext = createContext<
-  ((index: number, button: HTMLButtonElement) => void) | null
+  ReturnType<typeof createDialogController<number>> | null
 >(null);
 
 function PhotoPlaceholder() {
@@ -32,7 +39,15 @@ function PhotoPlaceholder() {
   );
 }
 
-function PhotoMedia({ photo, sizes }: { photo: LocalizedPhoto; sizes: string }) {
+function PhotoMedia({
+  photo,
+  sizes,
+  loading = "lazy",
+}: {
+  photo: LocalizedPhoto;
+  sizes: string;
+  loading?: "lazy" | "eager";
+}) {
   const { ui } = useLocale();
   const [failed, setFailed] = useState(false);
   return photo.src && !failed ? (
@@ -43,6 +58,7 @@ function PhotoMedia({ photo, sizes }: { photo: LocalizedPhoto; sizes: string }) 
         width={photo.width ?? 1200}
         height={photo.height ?? 750}
         sizes={sizes}
+        loading={loading}
         style={{ objectPosition: photo.position }}
         onError={() => setFailed(true)}
       />
@@ -57,105 +73,85 @@ function PhotoMedia({ photo, sizes }: { photo: LocalizedPhoto; sizes: string }) 
 
 export function PhotoProvider({ children }: { children: ReactNode }) {
   const { locale, ui, photos } = useLocale();
-  const [index, setIndex] = useState<number | null>(null);
-  const trigger = useRef<HTMLElement | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const photo = index === null ? null : photos[index];
-  const openPhoto = useCallback(
-    (nextIndex: number, button: HTMLButtonElement) => {
-      trigger.current = button;
-      setIndex(nextIndex);
-    },
-    [],
-  );
-  useEffect(() => {
-    if (index !== null && !dialog.current?.open) dialog.current?.showModal();
-  }, [index]);
+  const [viewer] = useState(() => createDialogController<number>());
+  const [index, setIndex] = useState(0);
+  const photo = photos[index];
   function move(direction: number) {
     setIndex((current) =>
-      current === null
-        ? null
-        : (current + direction + photos.length) % photos.length,
+      (current + direction + photos.length) % photos.length,
     );
   }
   return (
-    <PhotoContext value={openPhoto}>
+    <PhotoContext value={viewer}>
       {children}
-      <dialog
-        ref={dialog}
-        className="photo-dialog"
-        aria-labelledby="photo-title"
-        aria-describedby="photo-description"
-        onClose={() => {
-          setIndex(null);
-          trigger.current?.focus();
-        }}
-        onClick={(event) => {
-          if (event.target !== event.currentTarget) return;
-          const bounds = event.currentTarget.getBoundingClientRect();
-          if (
-            event.clientX < bounds.left ||
-            event.clientX > bounds.right ||
-            event.clientY < bounds.top ||
-            event.clientY > bounds.bottom
-          )
-            event.currentTarget.close();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowRight") {
-            event.preventDefault();
-            move(locale === "ar" ? -1 : 1);
-          }
-          if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            move(locale === "ar" ? 1 : -1);
-          }
+      <Dialog
+        controller={viewer}
+        onPayloadChange={(value) => setIndex(value as number)}
+        onOpenChange={(open) => {
+          if (open) setIndex(viewer.getPayload() ?? 0);
         }}
       >
-        {photo ? (
-          <>
-            <div className="dialog-header">
-              <span>{photo.category}</span>
-              <button
-                type="button"
-                aria-label={ui.photo.closeLabel}
-                onClick={() => dialog.current?.close()}
-              >
-                {ui.photo.close} <span aria-hidden="true">×</span>
-              </button>
-            </div>
-            <div className="dialog-media">
-              <PhotoMedia
-                key={photo.id}
-                photo={photo}
-                sizes="(max-width: 850px) calc(100vw - 32px), 850px"
-              />
-            </div>
-            <div className="dialog-caption">
-              <h2 id="photo-title">{photo.title}</h2>
-              <p id="photo-description">
-                {photo.src
-                  ? photo.caption
-                  : `${ui.photo.placeholderDescription} ${photo.caption}`}
-              </p>
-            </div>
-            <div className="dialog-navigation">
-              <button type="button" onClick={() => move(-1)}>
-                {locale === "ar" ? "→" : "←"} {ui.photo.previous}
-              </button>
-              <span className="photo-position" aria-live="polite">
-                <bdi dir="ltr">
-                  {new Intl.NumberFormat(locale).format(index! + 1)} /{" "}
-                  {new Intl.NumberFormat(locale).format(photos.length)}
-                </bdi>
-              </span>
-              <button type="button" onClick={() => move(1)}>
-                {ui.photo.next} {locale === "ar" ? "←" : "→"}
-              </button>
-            </div>
-          </>
-        ) : null}
-      </dialog>
+        <DialogContent
+          className="photo-dialog"
+          keepMounted
+          onKeyDown={(event) => {
+            if (event.key === "ArrowRight") {
+              event.preventDefault();
+              move(locale === "ar" ? -1 : 1);
+            }
+            if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              move(locale === "ar" ? 1 : -1);
+            }
+          }}
+        >
+          {(state) => photo ? (
+            <>
+              <div className="dialog-header">
+                <span>{photo.category}</span>
+                <DialogClose
+                  type="button"
+                  aria-label={ui.photo.closeLabel}
+                >
+                  {ui.photo.close} <span aria-hidden="true">×</span>
+                </DialogClose>
+              </div>
+              <div className="dialog-media">
+                {state.open ? (
+                  <PhotoMedia
+                    key={photo.id}
+                    photo={photo}
+                    sizes="(max-width: 850px) calc(100vw - 32px), 850px"
+                    loading="eager"
+                  />
+                ) : null}
+              </div>
+              <div className="dialog-caption">
+                <DialogTitle id="photo-title">{photo.title}</DialogTitle>
+                <DialogDescription id="photo-description">
+                  {photo.src
+                    ? photo.caption
+                    : `${ui.photo.placeholderDescription} ${photo.caption}`}
+                </DialogDescription>
+              </div>
+              <div className="dialog-navigation">
+                <Button type="button" onClick={() => move(-1)}>
+                  {locale === "ar" ? "→" : "←"} {ui.photo.previous}
+                </Button>
+                <span className="photo-position" aria-live="polite">
+                  <bdi dir="ltr">
+                    {new Intl.NumberFormat(locale).format(index + 1)} /{" "}
+                    {new Intl.NumberFormat(locale).format(photos.length)}
+                  </bdi>
+                </span>
+                <Button type="button" onClick={() => move(1)}>
+                  {ui.photo.next} {locale === "ar" ? "←" : "→"}
+                </Button>
+              </div>
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </PhotoContext>
   );
 }
@@ -168,17 +164,17 @@ export function PhotoButton({
   children?: ReactNode;
 }) {
   const { ui, photos } = useLocale();
-  const openPhoto = useContext(PhotoContext)!;
+  const viewer = useContext(PhotoContext)!;
   const index = photos.findIndex((photo) => photo.id === photoId);
   const photo = photos[index];
   if (!photo) return null;
   return (
-    <button
+    <DialogTrigger
+      controller={viewer}
+      payload={index}
       className="photo-button"
       type="button"
-      aria-haspopup="dialog"
       aria-label={`${ui.photo.enlarge} ${photo.title}${photo.src ? "" : ` ${ui.photo.placeholderLabel}`}`}
-      onClick={(event) => openPhoto(index, event.currentTarget)}
     >
       <PhotoMedia
         photo={photo}
@@ -189,7 +185,7 @@ export function PhotoButton({
         }
       />
       {children}
-    </button>
+    </DialogTrigger>
   );
 }
 
